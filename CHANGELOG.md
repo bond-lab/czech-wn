@@ -21,6 +21,8 @@ in `changes/`; see `changes/README.md` for the details.
 * Six synsets get the ILI of their Princeton 3.0 concept.
 * *metér* is a word for the typesetter (i89135, with *sazeč* and
   *typograf*), not a concept of its own.
+* *jev* 'phenomenon' and *proces* 'process' are no longer each other's
+  hypernym: *jev* is a kind of *proces*, as in Princeton WordNet 3.0.
 
 ### Changed
 

@@ -110,6 +110,15 @@ for `wncze`.  `wncze-2.1.jsonl` holds the 6,266 changes that made 2.2 from
   relations of shared concepts; here three relations of the export
   change with it (two `instance_hyponym` are `hyponym`, one
   `has_domain_topic` is `domain_topic`).
+* *proces, průběh, dění* (i35587) is no longer under *jev, zjev,
+  fenomén, úkaz* (i35595): record 350 takes the hypernym out.  The
+  source has it, as Princeton WordNet 2.0 did; 2.2 added the opposite
+  relation from Princeton 3.0 (`wncze-2.1-5756`), which turned the pair
+  round, and so the two were each other's hypernym.  The 3.0 relation
+  is the one kept, as in the other NTU-MC wordnets and Open English
+  WordNet.  *proces* is now a top concept: Princeton 3.0 puts it under
+  *physical entity*, which the Czech WordNet does not have.  See
+  issue 9.
 
 ## A change record
 
