@@ -119,6 +119,41 @@ for `wncze`.  `wncze-2.1.jsonl` holds the 6,266 changes that made 2.2 from
   WordNet.  *proces* is now a top concept: Princeton 3.0 puts it under
   *physical entity*, which the Czech WordNet does not have.  See
   issue 9.
+* 4,745 Czech definitions for base-concept synsets, from the Masaryk
+  lists *Česko-anglický seznam BCS synsetů* (`sources/wnczdef.zip`;
+  records 351-5095, made by `scripts/bcs_definitions.py`; issue 10).
+  The wordnet had 970 Czech definitions before.  The lists have 8,516
+  synsets in three parts.
+  * Parts A and C (5,676 synsets) were written by students at Masaryk
+    University, mostly as translations of the Princeton definition
+    (Rambousek, Pala and Tukačová 2017, section 2.5).  5,509 are for
+    synsets with no Czech definition.  Each was read twice by a
+    language model (Claude Sonnet, 2026-12-09), which was asked whether
+    it is correct Czech and defines the concept of the English
+    definition.  The 4,745 that both readings accepted are added.  The
+    764 that either did not accept are held for a Czech speaker (513
+    rejected by both, 251 by one); `bcs-definitions-checked.tsv` has
+    what each reading said: the meaning differs, a typo or bad
+    grammar, a dictionary's abbreviation, or the definition does not
+    fit the synset's words.  The model only holds back: it writes and
+    changes nothing.
+  * Part B is held (2,725): its definitions are those of a dictionary,
+    most of them *Slovník spisovného jazyka českého*, which is not ours
+    to release (see `sources/README.md`).
+  * A synset that has a Czech definition keeps it (277; the list's
+    differs for 259), three synsets are not in the wordnet and two
+    entries have no definition.
+
+  `bcs-definitions.tsv` has a line for every entry of the lists: what
+  was done (`status`), what the two readings said (`check 1`,
+  `check 2`), the English definition, the words the list gives and the
+  words the synset has now.  `check` has what a simple test found:
+  `noted`, the list has a note on the synset such as *divné* 'odd';
+  `words`, the list and the synset share no word, so the synset has
+  changed since; `abbreviated`, the abbreviations of a dictionary such
+  as *n.* and *něj.*; `short`, one or two words; `repeated`, another
+  synset has the same text.  The lists also propose changes to the
+  words of some synsets (`words proposed`); nothing is done with those.
 
 ## A change record
 

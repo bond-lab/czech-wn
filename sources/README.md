@@ -41,6 +41,54 @@ They were written for the Czech WordNet in the BalkaNet project; the
 VerbaLex valency lexicon (<http://hdl.handle.net/11234/1-2824>) was
 later built from them and other lexicons.
 
+## Czech definitions for the base concepts (CC BY-SA 4.0, but for part B)
+
+`wnczdef.zip` holds four lists titled *Česko-anglický seznam BCS
+synsetů* ('Czech-English list of BCS synsets', NLPlab FI MU Brno), from
+the Natural Language Processing Centre, Masaryk University, sent by
+Adam Rambousek in December 2026.  For each base-concept synset of the Czech WordNet a
+list gives the Princeton WordNet 2.0 words, definition and examples,
+and the Czech words with a Czech definition in square brackets.
+
+| file in the archive | synsets | made with |
+|---|---|---|
+| `wndefA-filled.html` | 2,837 | Microsoft Word, 2006 |
+| `wndefB-filled.html` | 2,840 | Microsoft Word, 2006 |
+| `wndefC1-filled.html` | 2,839 | Microsoft Word, 2006 |
+| `wndefC2-filled.html` | 424 | OpenOffice.org, last changed 2008 |
+
+`wndefC2-filled.html` is a later version of nos. 2416-2839 of part C:
+it fills definitions that `wndefC1-filled.html` leaves as `[???]` and
+has notes on some synsets (*divné* 'odd').  The parts do not overlap:
+8,516 synsets in all.
+
+The definitions of parts A and C were written by students at Masaryk
+University, for the most part as translations of the Princeton
+definition, and have the licence of the wordnet (CC BY-SA 4.0).
+Rambousek, Pala and Tukačová (2017, section 2.5,
+<https://ceur-ws.org/Vol-1899/CfWNs_2017_proc3-paper_9.pdf>) describe
+them: "students of the linguistics course at the Faculty of Arts were
+asked to update the missing parts.  Czech definitions were written for
+5,676 synsets from the Base Concepts set, consulting both Princeton
+Wordnet definitions and Czech explanatory dictionaries.  These
+revisions are currently only saved in text files and were not inserted
+into Czech Wordnet."  Parts A and C have 5,676 synsets.
+
+**Part B is not used.**  Its definitions are dictionary definitions of
+a Czech word, most of them from *Slovník spisovného jazyka českého*
+(SSJČ, © Ústav pro jazyk český; <https://ssjc.ujc.cas.cz/>), with its
+abbreviations (*n.*, *něj.*, *kt.*, *ap.*).  Of 20 taken at random and
+compared with the dictionary on 2026-12-09, 8 are a sense of SSJČ word
+for word, 8 are one with a few words dropped or changed (one of these
+is from *Slovník spisovné češtiny*), 2 begin with one and end
+otherwise, and 2 are not in either (one is in *Akademický slovník
+cizích slov*).  That text is not ours to release, and it defines the
+word rather than the synset.
+
+`scripts/bcs_definitions.py` reads the archive.
+
+sha256 `e45c55274c0f9ca8fadb5f50b46a82b189c672992594251fb296ec1d3517df3a`
+
 ## PDT annotation dictionary (a different licence)
 
 `nas_anotacni_slovnik.xml` is **not** covered by the CC BY-SA licence

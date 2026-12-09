@@ -15,6 +15,9 @@ in `changes/`; see `changes/README.md` for the details.
   "to check" until a Czech speaker has looked at it: 67 that annotators
   added and that were held, and 3 from the NTU-MC's copy of the Czech
   wordnet.  31 synsets, 9 examples and 1 definition come with them.
+* 4,745 Czech definitions for base-concept synsets, written by students
+  at Masaryk University in 2006-2008 (the wordnet had 970).  764 more
+  wait for a Czech speaker to check them.
 
 ### Fixed
 
