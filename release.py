@@ -22,15 +22,25 @@ README, LICENSE and citation.bib):
                                     what the Czech WordNet itself says.
                                     For a concept of omw-ntumc it has the
                                     words and the concept's identifier.
+                                    It has no pronouns: those are in
+                                    omw-pronoun-cs.
     release/wncze-VERSION.xml       id wncze, the export: the minimal
                                     lexicon with the English definition
                                     and the relations omw-ntumc gives
-                                    those concepts, for users who want
+                                    those concepts and the words of
+                                    omw-pronoun-cs, for users who want
                                     one file.
 
-Cygnet takes the minimal lexicon, with omw-ntumc beside it; the wn
-module takes the export.  The release fails if the export lacks anything
-the lexicon said before it was split.
+Cygnet takes the minimal lexicon, with omw-ntumc and omw-pronoun-cs
+beside it; the wn module takes the export.  The release fails if the
+export lacks anything the lexicon said before it was split.
+
+Pronouns and other pro-forms are kept in omw-pronoun-cs, as for all the
+NTU-MC wordnets.  The export gets every word, form and definition that
+lexicon has and the Czech WordNet lacks.  The minimal lexicon leaves
+its words out, except in a synset that has an ILI, which is an ordinary
+concept.  What the Czech WordNet itself says of a pronoun (how often
+the corpus is tagged with it) is in the export only.
 
 Each XML is checked against the WN-LMF 1.4 DTD if xmllint and a
 checkout of the schemas (../schemas) are there, and with the validation
@@ -38,10 +48,13 @@ of the wn module: an error, or an ILI on two synsets, stops the release.
 
 Uses ntumc.wordnet from a checkout of NTU-MC beside this one (../NTUMC),
 and omw-ntumc from a checkout beside this one (../omw-ntumc), built at
-the version pinned here (``uv run build.py 0.1`` at tag v0.1).
+the version pinned here (``uv run scripts/build.py 0.2`` at tag v0.2).
+omw-pronoun-cs is read from the build of a checkout of omw-pronoun
+beside this one (../omw-pronoun/release), and is pinned by checksum too.
 """
 
 import argparse
+import copy
 import hashlib
 import io
 import logging
@@ -68,9 +81,13 @@ BASE_XZ_SHA256 = "b331c2256a5608d848c79a7d4ee9925aa86f03214ee278ecde80b63ff4d5c0
 BASE_XML_SHA256 = "b8db5dac8c7e8b0cf1d111bf599f1d7417e9752bb1cb10ec88edd34ff36ebed2"
 BASE = ROOT / "build" / "base" / f"{WN_ID}-{BASE_VERSION}.xml"
 CHANGES = ROOT / "changes" / f"{WN_ID}-{BASE_VERSION}.jsonl"
-SHARED_VERSION = "0.1"
+SHARED_VERSION = "0.2"
 SHARED = ROOT.parent / "omw-ntumc" / "build" / f"omw-ntumc-{SHARED_VERSION}.xml"
-SHARED_SHA256 = "6ee5f6a254907d4fbdaa0e4238dddf0c3012ee92ef27fdd7d79815c46ff7c3f0"
+SHARED_SHA256 = "db6daddf152208cb9e6723998eb2c5a47e454004a8bf0a46fd52aef6b7d2683a"
+WORDS_VERSION = "0.2.1"
+WORDS = (ROOT.parent / "omw-pronoun" / "release" / f"omw-pronoun-{WORDS_VERSION}"
+         / "omw-pronoun-cs" / f"omw-pronoun-cs-{WORDS_VERSION}.xml")
+WORDS_SHA256 = "de334e9a07116977d3429ca791975a871f2072133105f55f23773c84aff43d6e"
 DTD = ROOT.parent / "schemas" / "WN-LMF-1.4.dtd"
 
 log = logging.getLogger("release")
@@ -193,6 +210,18 @@ def load_shared() -> list[Item]:
     return shared.load(SHARED, SHARED_SHA256)
 
 
+def load_words() -> list[Item]:
+    """Read the pronoun lexicon the release is pinned to.
+
+    Returns:
+        The items of omw-pronoun-cs at ``WORDS_VERSION``
+
+    Raises:
+        ValueError: if the build is missing or is not the pinned version
+    """
+    return shared.load(WORDS, WORDS_SHA256)
+
+
 def read_base(concepts: list[Item]) -> list[Item]:
     """Read the base as a full lexicon with the id ``wncze``.
 
@@ -226,19 +255,27 @@ def release(version: str, out: Path, records: Path = CHANGES) -> list[str]:
 
     Raises:
         ValueError: if the export lacks something the lexicon said
-            before it was split, or omw-ntumc is not the pinned version
+            before it was split, or omw-ntumc or omw-pronoun-cs is not
+            the pinned version
     """
     fetch_base()
     concepts = load_shared()
+    words = load_words()
     base = read_base(concepts)
     items, conflicts = changes.apply(read_base(concepts), changes.read(records))
     if conflicts:
         return conflicts
+    items, added = shared.with_words(items, words)
+    log.info("From omw-pronoun-cs: %d synsets, %d senses, %d forms, %d definitions",
+             len(added.synsets), len(added.senses), added.forms, added.definitions)
     renamed = tidy_ids(items, base)
     log.info("%d new entries and senses", len(renamed))
     next(i for i in items if isinstance(i, Lexicon)).version = version
+    small, left = shared.without_words(copy.deepcopy(items), words)
+    log.info("Minimal: %d senses and %d synsets left to omw-pronoun-cs",
+             left["senses"], left["synsets"])
     out.parent.mkdir(parents=True, exist_ok=True)
-    shared.write_release(items, concepts, out)
+    shared.write_release(items, concepts, out, small)
     return []
 
 

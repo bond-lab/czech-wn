@@ -90,7 +90,10 @@ BibTeX for both is in `citation.bib`; more references are in
   `wncze-min`, which leaves the definitions and relations of concepts
   shared with other wordnets to
   [omw-ntumc](https://github.com/bond-lab/omw-ntumc) and is what
-  [Cygnet](https://github.com/omwn/cygnet) loads.
+  [Cygnet](https://github.com/omwn/cygnet) loads.  Pronouns and other
+  pro-forms (*já*, *kde*, *tam*) are kept in the Czech lexicon of
+  [omw-pronoun](https://github.com/omwn/omw-pronoun): `wncze` includes
+  them, `wncze-min` requires `omw-pronoun-cs` instead.
 * **Senses to check.**  From 2.3, 70 senses have a note that starts
   `to check:` (the `note` attribute of the sense).  The NTU-MC corpus
   is tagged with them, but no Czech speaker has confirmed them: most

@@ -21,8 +21,8 @@ lexicons, each with its package:
 
 `release.py` fails if the export lacks anything the lexicon said before
 it was split.  `omw-ntumc` is read from a checkout beside this one,
-built at the version `release.py` pins (`uv run build.py 0.1` at tag
-`v0.1`).  Release 2.2 was one lexicon, `wncze`, which said nothing of
+built at the version `release.py` pins (`uv run scripts/build.py 0.2` at tag
+`v0.2`).  Release 2.2 was one lexicon, `wncze`, which said nothing of
 the omw-ntumc concepts but their words: it is the minimal lexicon in
 all but name.
 
@@ -69,6 +69,47 @@ for `wncze`.  `wncze-2.1.jsonl` holds the 6,266 changes that made 2.2 from
   lemma is to be corrected: *salamander* (*salamandr*) and *MUDr*
   (*MUDr.*).  The senses still need a Czech speaker: either the sense
   or the tag is wrong.
+* Record 83 was taken out on 2026-11-19, the one line of this log that
+  has been deleted.  It put back the example of the synset that record
+  82 merges away (*Pan metér těžce vzdychne*), because a merge dropped
+  examples.  `merge_synset` now moves them to the synset that stays, so
+  the record said the same thing twice and stopped the build.
+* Pronouns and other pro-forms are kept in
+  [omw-pronoun](https://github.com/omwn/omw-pronoun)'s Czech lexicon,
+  `omw-pronoun-cs`, as for all the NTU-MC wordnets (Francis Bond,
+  2026-11-19).  It has every pronoun word the Czech WordNet has, and
+  more.  Records 337 to 349 make the two agree: *ona*, *oni*, *ony* are
+  `pronoun:3;Pl` (omw-pronoun has no concept marked for case); *kde*
+  'where (at)' and *kam* 'where (to)' get a synset each
+  (`wncze-NTUMC-77000143-n`, `wncze-NTUMC-77000144-n`) and keep their
+  counts, and the synset that held both goes; *kdy* is
+  `pronoun:Tim;Int;Loc`; these three are adpositions (`p`), as
+  omw-pronoun has them.  *všude* loses `pronoun:Plc;Univ`, which is not
+  a concept; its synset is found by its ILI.
+  `release.py` then does the rest at each release
+  (`ntumc.wordnet.shared`):
+  * the export `wncze` gets what `omw-pronoun-cs` has and the Czech
+    WordNet lacks: 12 senses (*odkud*, *sem*, *tam*, *teď*, *tehdy*,
+    ...), 10 synsets for them (`wncze-pronoun-Plc-Int-Src`), 8 case
+    forms (*je* for *oni*) and 45 English definitions.  What is added
+    has `dc:source="omw-pronoun-cs 0.2.1"`;
+  * the minimal lexicon `wncze-min` leaves the pronoun words to
+    `omw-pronoun-cs`, which it requires: 62 senses and 41 synsets are
+    not in it.  A synset with an ILI is an ordinary concept and keeps
+    its words (*tady*, *všude*, *další*, *všechen*, *ani*, *ledacos*).
+  What the Czech WordNet itself says of a pronoun, its count in the
+  corpus (900 tags), is therefore in the export only, and **the base of
+  the next release has to be the export**, not the minimal lexicon.
+  `omw-pronoun-cs` is read from a checkout of omw-pronoun beside this
+  one and pinned by checksum.  The pin is a local build (d0e71ee) that
+  is still called 0.2.1; it has to move to the next omw-pronoun release
+  before 2.3 is released.
+  In the corpus *kde* and *kam* are still tagged with 77000084-n (14
+  and 3 times); the tags are to move to 77000143-n and 77000144-n.
+* The shared lexicon is omw-ntumc 0.2.  It turned round or renamed
+  relations of shared concepts; here three relations of the export
+  change with it (two `instance_hyponym` are `hyponym`, one
+  `has_domain_topic` is `domain_topic`).
 
 ## A change record
 
@@ -395,11 +436,9 @@ reverse (the source has `hypernym` and `holo_part` one way only).
 
 ## To decide
 
-* The pronouns are here as in COW, as synsets carrying an omw-pronoun
-  identifier.  omw-pronoun has its own Czech lexicon
-  (`omw-pronoun-cs`); the words could live only there.
-* *kde* and *kam* are both on `pronoun:Plc;Int`; omw-pronoun tells
-  place from goal.
+* *tady* is a noun on `pronoun:Plc;Prox` (a synset with an ILI), and
+  *proč* a noun on `pronoun:Rsn;Int`; omw-pronoun has *tady* as an
+  adposition and *proč* as an adverb.
 * `instance_hypernym` is new here: 2.1 follows Princeton 2.0 and has
   `hypernym` for instances too.
 * Whether to merge any of the 19 pairs in `shared-ili-2.1.tsv` that

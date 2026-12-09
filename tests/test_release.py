@@ -37,7 +37,25 @@ def base(tmp_path, monkeypatch) -> Path:
     monkeypatch.setattr(r, "BASE", path)
     monkeypatch.setattr(r, "fetch_base", lambda: None)
     monkeypatch.setattr(r, "load_shared", shared_items)
+    monkeypatch.setattr(r, "load_words", lambda: word_items()[:1])
     return path
+
+
+def word_items() -> list:
+    """A words lexicon: they, and where (to)."""
+    header = Lexicon(id="omw-pronoun-cs", label="Pronouns", language="cs", email="x@example.org",
+                     license="https://example.org/", version="0",
+                     namespaces={"dc": "https://globalwordnet.github.io/schemas/dc/"})
+    return [header,
+            Entry(id="omw-pronoun-cs-e1", lemma="oni", pos="n", senses=[
+                Sense(id="omw-pronoun-cs-e1-3-Pl", synset="omw-pronoun-cs-3-Pl")]),
+            Entry(id="omw-pronoun-cs-e2", lemma="kam", pos="p", senses=[
+                Sense(id="omw-pronoun-cs-e2-Plc-Int-Goal", synset="omw-pronoun-cs-Plc-Int-Goal")]),
+            Synset(id="omw-pronoun-cs-3-Pl", ili="", pos="n",
+                   meta={"dc:identifier": "pronoun:3;Pl"},
+                   definitions=[Text(text="third person plural pronoun", lang="en")]),
+            Synset(id="omw-pronoun-cs-Plc-Int-Goal", ili="", pos="p",
+                   meta={"dc:identifier": "pronoun:Plc;Int;Goal"})]
 
 
 def shared_items() -> list:
@@ -221,7 +239,7 @@ def test_release_writes_the_minimal_lexicon_and_the_export(base, tmp_path):
     _, small, small_header = read(OUT / "wncze-min-1.xml")
     assert conflicts == []
     assert (full_header.id, small_header.id) == ("wncze", "wncze-min")
-    assert [q.ref for q in small_header.requires] == ["omw-ntumc"]
+    assert [q.ref for q in small_header.requires] == ["omw-pronoun-cs", "omw-ntumc"]
     assert full_header.requires == []
     # the export has what omw-ntumc says of the concept; the minimal lexicon does not
     assert [d.text for d in full["wncze-NTUMC-1-n"].definitions] == ["a kind of dog"]
@@ -230,6 +248,37 @@ def test_release_writes_the_minimal_lexicon_and_the_export(base, tmp_path):
     assert small["wncze-NTUMC-1-n"].definitions == []
     assert small["wncze-NTUMC-1-n"].relations == []
     assert small["wncze-NTUMC-1-n"].meta["dc:identifier"] == "ntumc00001"
+
+
+def test_pronouns_are_in_the_export_and_left_to_omw_pronoun_in_the_minimal_lexicon(
+        base, tmp_path, monkeypatch):
+    OUT.mkdir(exist_ok=True)
+    out = OUT / "wncze-3.xml"
+    monkeypatch.setattr(r, "load_words", word_items)
+    log = records(tmp_path,
+                  {"action": "add_synset", "synset": "wncze-NTUMC-77000031-n", "pos": "n",
+                   "new": "", "identifier": "pronoun:3;Pl"},
+                  {"action": "add_sense", "synset": "wncze-NTUMC-77000031-n", "lemma": "oni",
+                   "pos": "n"},
+                  {"action": "set_count", "synset": "wncze-NTUMC-77000031-n", "lemma": "oni",
+                   "new": "53", "corpus": "NTU-MC"})
+
+    conflicts = r.release("3", out, log)
+
+    entries, full, _ = read(out)
+    small_entries, small, small_header = read(OUT / "wncze-min-3.xml")
+    assert conflicts == []
+    # the export has our word with its count, and the word and synset we lacked
+    assert entries["wncze-oni-n"].senses[0].counts[0].text == "53"
+    assert entries["wncze-kam-p"].senses[0].id == "wncze-pronoun-Plc-Int-Goal-s1"
+    assert entries["wncze-kam-p"].senses[0].meta["dc:source"] == "omw-pronoun-cs 0"
+    assert full["wncze-pronoun-Plc-Int-Goal"].members == "wncze-pronoun-Plc-Int-Goal-s1"
+    assert [d.text for d in full["wncze-NTUMC-77000031-n"].definitions] == [
+        "third person plural pronoun"]
+    # the minimal lexicon has neither
+    assert set(small_entries) == {"wncze-pes-n", "wncze-ohař-n"}
+    assert not {"wncze-NTUMC-77000031-n", "wncze-pronoun-Plc-Int-Goal"} & set(small)
+    assert [q.ref for q in small_header.requires] == ["omw-pronoun-cs", "omw-ntumc"]
 
 
 def test_a_minimal_lexicon_can_be_the_base(base, tmp_path, monkeypatch):

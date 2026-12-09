@@ -24,6 +24,11 @@ in `changes/`; see `changes/README.md` for the details.
 
 ### Changed
 
+* Pronouns and other pro-forms are kept in omw-pronoun's Czech lexicon,
+  `omw-pronoun-cs`.  `wncze` has all its words (12 senses, 8 case forms
+  and 45 English definitions are new); `wncze-min` leaves them out and
+  requires it.  *kde* and *kam* are two concepts now, and with *kdy*
+  they are adpositions; *oni* is `pronoun:3;Pl`.
 * Two lexicons are released: `wncze`, with the English definitions and
   the relations that omw-ntumc gives the 128 concepts shared with other
   NTU-MC wordnets, and `wncze-min` without them, for Cygnet.
