@@ -75,6 +75,7 @@ from visdic2lmf import SENSE_ID, escape_lemma, package  # noqa: E402
 
 WN_ID = "wncze"
 BASE_VERSION = "2.2"
+HYPERNYMS = ("hypernym", "instance_hypernym")
 BASE_URL = ("https://github.com/bond-lab/czech-wn/releases/download/"
             f"v{BASE_VERSION}/{WN_ID}-{BASE_VERSION}.tar.xz")
 BASE_XZ_SHA256 = "b331c2256a5608d848c79a7d4ee9925aa86f03214ee278ecde80b63ff4d5c023"
@@ -241,6 +242,33 @@ def read_base(concepts: list[Item]) -> list[Item]:
     return items
 
 
+def loops(items: list[Item]) -> list[str]:
+    """The synsets that are their own hypernym, at any distance.
+
+    Args:
+        items: the lexicon
+
+    Returns:
+        The ids of the synsets from which ``hypernym`` and
+        ``instance_hypernym`` lead back to the synset itself, sorted
+    """
+    up = {str(i.id): [str(r.target) for r in i.relations if r.link in HYPERNYMS]
+          for i in items if isinstance(i, Synset)}
+    found = []
+    for start, first in up.items():
+        seen: set[str] = set()
+        todo = list(first)
+        while todo:
+            synset = todo.pop()
+            if synset == start:
+                found.append(start)
+                break
+            if synset not in seen:
+                seen.add(synset)
+                todo.extend(up.get(synset, ()))
+    return sorted(found)
+
+
 def release(version: str, out: Path, records: Path = CHANGES) -> list[str]:
     """Apply the change records to the base; write the minimal lexicon and the export.
 
@@ -251,7 +279,8 @@ def release(version: str, out: Path, records: Path = CHANGES) -> list[str]:
         records: the change records
 
     Returns:
-        The conflicts, one line each.
+        The conflicts, one line each.  Synsets that are their own
+        hypernym are a conflict too.
 
     Raises:
         ValueError: if the export lacks something the lexicon said
@@ -265,6 +294,9 @@ def release(version: str, out: Path, records: Path = CHANGES) -> list[str]:
     items, conflicts = changes.apply(read_base(concepts), changes.read(records))
     if conflicts:
         return conflicts
+    looped = loops(items)
+    if looped:
+        return [f"hypernym loop through {' '.join(looped)}"]
     items, added = shared.with_words(items, words)
     log.info("From omw-pronoun-cs: %d synsets, %d senses, %d forms, %d definitions",
              len(added.synsets), len(added.senses), added.forms, added.definitions)

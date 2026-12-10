@@ -66,6 +66,18 @@ def test_links_does_not_give_an_old_synset_a_second_hypernym():
     assert left == [("wncze-2-n", "hypernym", "wncze-3-n")]
 
 
+def test_links_does_not_turn_a_hypernym_the_lexicon_has_round():
+    # Arrange: Princeton 3.0 has i1 under i2; here wncze-2-n is under wncze-1-n
+    relations = [("i1", "hypernym", "i2")]
+
+    # Act
+    found, left = p.links(relations, lexicon(), {"wncze-1-n", "wncze-2-n"})
+
+    # Assert
+    assert found == []
+    assert left == [("wncze-1-n", "hypernym", "wncze-2-n")]
+
+
 def test_records_are_numbered_on_from_the_log():
     # Arrange
     found = [("wncze-3-n", "hypernym", "wncze-1-n"), ("wncze-3-n", "similar", "wncze-4-n")]

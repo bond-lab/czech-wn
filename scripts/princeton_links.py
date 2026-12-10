@@ -116,8 +116,9 @@ def links(relations: Iterable[Triple], items: Iterable[Item],
 
     Returns:
         The relations to add, and the hypernyms left out because the
-        synset has a hypernym already; each is synset, relation and
-        target as this lexicon writes them, sorted
+        synset has a hypernym already or is itself the hypernym of the
+        target here; each is synset, relation and target as this
+        lexicon writes them, sorted
     """
     by_ili: dict[str, list[Synset]] = defaultdict(list)
     for item in items:
@@ -141,7 +142,8 @@ def links(relations: Iterable[Triple], items: Iterable[Item],
         if any(r.link == link and r.target == target.id for r in source.relations):
             continue
         triple = (str(source.id), link, str(target.id))
-        if link in HYPERNYMS and source.id in hyponyms:
+        turned = any(r.link in HYPERNYMS and r.target == source.id for r in target.relations)
+        if link in HYPERNYMS and (source.id in hyponyms or turned):
             left.add(triple)
         else:
             found.add(triple)

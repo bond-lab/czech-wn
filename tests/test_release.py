@@ -158,6 +158,34 @@ def test_a_conflict_is_reported_and_nothing_is_written(base, tmp_path):
     assert not out.exists()
 
 
+def test_a_hypernym_loop_is_reported_and_nothing_is_written(base, tmp_path):
+    # Arrange
+    out = tmp_path / "not-written.xml"
+    log = records(tmp_path,
+                  {"action": "add_relation", "synset": "wncze-00000001-n", "link": "hypernym",
+                   "target": "wncze-00000002-n"},
+                  {"action": "add_relation", "synset": "wncze-00000002-n", "link": "hypernym",
+                   "target": "wncze-00000001-n"})
+    # Act
+    conflicts = r.release("1", out, log)
+    # Assert
+    assert conflicts == ["hypernym loop through wncze-00000001-n wncze-00000002-n"]
+    assert not out.exists()
+
+
+def test_loops_finds_only_the_synsets_on_a_loop():
+    # Arrange
+    def synset(name: str, *hypernyms: str) -> Synset:
+        return Synset(id=name, pos="n",
+                      relations=[Relation(link="hypernym", target=h) for h in hypernyms])
+    items = [synset("a", "b"), synset("b", "c"), synset("c", "a"), synset("d", "a"),
+             synset("e", "f", "d"), synset("f")]
+    # Act
+    found = r.loops(items)
+    # Assert
+    assert found == ["a", "b", "c"]
+
+
 def test_a_taken_id_is_refused():
     items = base_items()
     clash = Entry(id="wncze-n-9", lemma="pes", pos="n", senses=[])
