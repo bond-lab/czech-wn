@@ -24,7 +24,14 @@ Karel Pala).  That version is built on one with derivational relations,
 made by Karel Pala and Dana Hlaváčková (2007).
 
 Adam Rambousek gave us the three files in `sources/` and the licence
-(2026-11-05).
+(2026-11-05), and the lists of definitions in `sources/wnczdef.zip`
+(December 2026).
+
+Students of the linguistics course at the Faculty of Arts, Masaryk
+University, wrote Czech definitions for 5,676 base-concept synsets in
+2006-2008 (Rambousek, Pala and Tukačová 2017, section 2.5).  The lists
+do not name them.  4,745 of their definitions are in the wordnet since
+release 2.3.
 
 ## Additions
 

@@ -89,14 +89,14 @@ for `wncze`.  `wncze-2.1.jsonl` holds the 6,266 changes that made 2.2 from
   `release.py` then does the rest at each release
   (`ntumc.wordnet.shared`):
   * the export `wncze` gets what `omw-pronoun-cs` has and the Czech
-    WordNet lacks: 12 senses (*odkud*, *sem*, *tam*, *teď*, *tehdy*,
-    ...), 10 synsets for them (`wncze-pronoun-Plc-Int-Src`), 8 case
+    WordNet lacks: 11 senses (*odkud*, *sem*, *tam*, *teď*, *tehdy*,
+    ...), 9 synsets for them (`wncze-pronoun-Plc-Int-Src`), 8 case
     forms (*je* for *oni*) and 45 English definitions.  What is added
     has `dc:source="omw-pronoun-cs 0.2.1"`;
   * the minimal lexicon `wncze-min` leaves the pronoun words to
     `omw-pronoun-cs`, which it requires: 62 senses and 41 synsets are
     not in it.  A synset with an ILI is an ordinary concept and keeps
-    its words (*tady*, *všude*, *další*, *všechen*, *ani*, *ledacos*).
+    its words (*všude*, *další*, *všechen*, *ani*, *ledacos*).
   What the Czech WordNet itself says of a pronoun, its count in the
   corpus (900 tags), is therefore in the export only, and **the base of
   the next release has to be the export**, not the minimal lexicon.
@@ -118,7 +118,18 @@ for `wncze`.  `wncze-2.1.jsonl` holds the 6,266 changes that made 2.2 from
   is the one kept, as in the other NTU-MC wordnets and Open English
   WordNet.  *proces* is now a top concept: Princeton 3.0 puts it under
   *physical entity*, which the Czech WordNet does not have.  See
-  issue 9.
+  issue 9.  So that it does not happen again, `release.py` stops if a
+  synset is its own hypernym at any distance, and
+  `scripts/princeton_links.py` leaves out a Princeton hypernym that the
+  lexicon has the other way round.
+* *proč* 'why' is an adverb and *tady* 'here' an adposition, as
+  omw-pronoun has them (records 5096-5100); both were nouns, added in
+  2.2 from the NTU-MC.  The synset of *proč* (`pronoun:Rsn;Int`)
+  changes its part of speech.  The synset of *tady*
+  (`wncze-07973368-n`) was on `pronoun:Plc;Prox`, the noun 'here',
+  with that noun's ILI (i81667) and hypernym; it is now on
+  `pronoun:Plc;Prox;Dir`, 'at, to or from this place', an adposition,
+  and has neither.  The counts stay (9 and 5 tags).
 * 4,745 Czech definitions for base-concept synsets, from the Masaryk
   lists *Česko-anglický seznam BCS synsetů* (`sources/wnczdef.zip`;
   records 351-5095, made by `scripts/bcs_definitions.py`; issue 10).
@@ -480,10 +491,13 @@ reverse (the source has `hypernym` and `holo_part` one way only).
 
 ## To decide
 
-* *tady* is a noun on `pronoun:Plc;Prox` (a synset with an ILI), and
-  *proč* a noun on `pronoun:Rsn;Int`; omw-pronoun has *tady* as an
-  adposition and *proč* as an adverb.
+* *tady*, *zde* and *tu* 'here' (i18823), *tam* 'there' and 'to
+  there' (i18828, i18829) and *sem* 'to here' (`ntumc02752`) are
+  adverbs here, in synsets of Princeton adverbs.  omw-pronoun has the
+  same words as adpositions, on the same ILIs for the first three, and
+  *sem* on i18824.
 * `instance_hypernym` is new here: 2.1 follows Princeton 2.0 and has
   `hypernym` for instances too.
 * Whether to merge any of the 19 pairs in `shared-ili-2.1.tsv` that
-  share a Czech word and now differ only in that one has no ILI.
+  share a Czech word and now differ only in that one has no ILI
+  (issue 11).

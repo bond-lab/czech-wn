@@ -86,6 +86,9 @@ BibTeX for both is in `citation.bib`; more references are in
   Karel Čapek's *Válka s mloky* in NTU-MC, examples from the verb
   frames, relations from Princeton WordNet and sense counts, and
   corrects errors of the source.
+* **2.3** adds 4,745 Czech definitions that students at Masaryk
+  University wrote for the base concepts in 2006-2008, and keeps
+  pronouns in omw-pronoun's Czech lexicon.
 * **From 2.3** there are two lexicons: `wncze`, for the `wn` module, and
   `wncze-min`, which leaves the definitions and relations of concepts
   shared with other wordnets to
